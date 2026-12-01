@@ -99,6 +99,47 @@ def cmd_bench(args):
                       "timing": res.timing_s}, indent=1))
 
 
+def cmd_metric(args):
+    from .calibration import Calibration
+    from .io import read_frame, read_series
+    from .metric import CONTROLLED_MODES, aa_summary, measure
+    from .pipeline import Processor
+    if bool(args.cal) == bool(args.calibrate_from):
+        raise SystemExit("give exactly one of --cal and --calibrate-from")
+    if args.cal:
+        cal = Calibration.load(args.cal)
+    else:
+        f, _ = read_frame(args.calibrate_from)
+        cal = Calibration.from_frames([f], _config(args), zero_point=args.zero_point,
+                                      source=[Path(args.calibrate_from).name], notes=args.notes or "")
+        if args.save_cal:
+            cal.save(args.save_cal)
+    proc = Processor(cal)
+    records = []
+    for item in args.inputs:
+        p = Path(item)
+        if p.is_dir():
+            frames, headers, _ = read_series(p)
+        else:
+            frame, header = read_frame(p)
+            frames, headers = [frame], [header]
+        records.append(measure(proc, frames, headers, label=f"{p.parent.name}/{p.name}", eps=args.eps))
+    ok = [r for r in records if r["ok"]]
+    out = {"cal": cal.metadata(), "eps": args.eps, "controlled_modes": list(CONTROLLED_MODES),
+           "measurements": records,
+           "aa_all": aa_summary([list(r["annular_nm"].values()) for r in records]) if len(records) > 1 else None,
+           "aa_ok": aa_summary([list(r["annular_nm"].values()) for r in ok]) if len(ok) > 1 else None}
+    text = json.dumps(out, indent=1, default=float)
+    if args.output:
+        Path(args.output).write_text(text + "\n")
+    for r in records:
+        print(f"{r['label']:48s} ok={str(r['ok']):5s} controlled {r['controlled_rms_nm']:7.1f} nm  "
+              f"coma ({r['coma_nm'][0]:6.1f}, {r['coma_nm'][1]:6.1f})  flags {','.join(r['flags']) or '-'}")
+    for k in ("aa_all", "aa_ok"):
+        if out[k]:
+            print(f"{k}: n {out[k]['n']}, controlled RMS {out[k]['rms_mean_nm']:.1f} +- {out[k]['rms_std_nm']:.1f} nm")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="lfast-shwfs", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -149,6 +190,22 @@ def main(argv=None):
     s.add_argument("--object", default="sim")
     s.add_argument("--seed", type=int)
     s.set_defaults(func=cmd_simulate)
+
+    m = sub.add_parser("metric", help="the demonstration metric: RMS over the controlled modes on E1's annular "
+                                      "basis, per input, with the A/A scatter across inputs")
+    m.add_argument("inputs", nargs="+", help="FITS files (one measurement each, e.g. a sweep plane's sum) or "
+                                             "series directories (their frames reconstructed together)")
+    m.add_argument("--cal", help="calibration file (.npz)")
+    m.add_argument("--calibrate-from", help="or calibrate from this one FITS file (e.g. the sweep's 0 um plane)")
+    m.add_argument("--save-cal", help="with --calibrate-from: also save that calibration here")
+    m.add_argument("--zero-point", default="similarity", choices=["similarity", "rigid", "affine", "reference"])
+    m.add_argument("--config", help="OpticsConfig JSON overriding the defaults")
+    m.add_argument("--obscuration", type=float)
+    m.add_argument("--pupil-radius", type=float)
+    m.add_argument("--notes")
+    m.add_argument("--eps", type=float, default=0.20, help="annular basis obscuration (E1: 0.20)")
+    m.add_argument("-o", "--output", help="write every record and the A/A summaries as JSON")
+    m.set_defaults(func=cmd_metric)
 
     b = sub.add_parser("bench", help="time calibration and a series on synthetic frames")
     b.add_argument("-n", "--n-frames", type=int, default=10)

@@ -43,9 +43,13 @@ def read_series(directory, limit: int | None = None):
 
 
 def saturation_for(frame, header) -> float | None:
-    """Per-frame saturation: the SATURATE card if present, else 255 for 8-bit data, else unknown."""
+    """Saturation of the stored frame: the SATURATE card if present; else, for a sum of NCOMBINE 8-bit
+    frames (the focus sweeps' ``*_wfs.fits``, COMBINE = sum), 255 x NCOMBINE; else 255 for 8-bit data;
+    else unknown."""
     if header and "SATURATE" in header:
         return float(header["SATURATE"])
+    if header and "NCOMBINE" in header and str(header.get("COMBINE", "sum")).strip() == "sum":
+        return 255.0 * int(header["NCOMBINE"])
     if np.asarray(frame).dtype == np.uint8:
         return 255.0
     return None

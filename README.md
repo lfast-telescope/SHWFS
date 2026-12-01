@@ -81,6 +81,21 @@ lfast-shwfs bench
 | `affine` | Also zeroes astigmatism | Matches what the 2025 code effectively did |
 | `reference` | Everything is relative to the calibration frames | Drift monitoring, push/pull differences, a lab reference source |
 
+## The demonstration metric (`lfast_shwfs.metric`)
+
+The 2026-12-14 closed-loop demonstration is judged by the SHWFS: the RMS over the TEC-controlled modes (Noll 5, 6, 9, 10, 14, 15, 20, 21) must fall by more than its A/A repeatability, and return when the correction is removed. `lfast-shwfs metric` reports that RMS on **neneCWFS E1's basis**: annular Zernikes (Mahajan, ε = 0.20), nm of wavefront.
+
+- **Conversion:** exact up to Noll 36 (`circular_to_annular_matrix`); checked against neneCWFS `basis.py` in `tests/test_metric.py`.
+- **Orientation:** the controlled RMS does not depend on the pupil frame's rotation, flip or sign, so it needs no registration to the mirror. Single coefficients do.
+- **Use:** one calibration per night, from a frame at best focus, never changed within an A/B/A block. Each input FITS file (or series directory) is one measurement.
+
+```bash
+lfast-shwfs metric <sweep>/*_wfs.fits --calibrate-from <sweep>/06_+00000um_wfs.fits \
+    --config optics_t00_N10_SN1_20261119.json -o metric.json
+```
+
+`scripts/sweep_metric_report.py` adds the A/A groups, the trend of each mode with the focus offset, and the change between two sweeps.
+
 ## Flags and notes
 
 A result with any **flag** has `ok: false` and a red banner on the live page. Its numbers should not be trusted. **Notes** are informational.
@@ -127,10 +142,11 @@ The 2025 pipeline took 24-55 s for 3 frames ([docs/STRESS_TEST.md](docs/STRESS_T
 ## Layout
 
 ```
-src/lfast_shwfs/   config, zernike, lattice, centroid, calibration, reconstruct, pipeline, result,
+src/lfast_shwfs/   config, zernike, lattice, centroid, calibration, reconstruct, pipeline, result, metric,
                    io, sim, display, watch, cli
 tests/             pytest (synthetic): python -m pytest
-scripts/           stress_test.py -> docs/STRESS_TEST.md;  legacy_compare.py -> docs/legacy_compare.json
+scripts/           stress_test.py -> docs/STRESS_TEST.md;  legacy_compare.py -> docs/legacy_compare.json;
+                   sweep_metric_report.py (the demonstration metric and its A/A)
 docs/              LEGACY_REVIEW.md, DECISIONS.md, STRESS_TEST.md, ONSKY_FIRST_LIGHT.md, figures/
 *.py (root)        the 2025 scripts, unchanged
 ```
