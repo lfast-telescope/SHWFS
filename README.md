@@ -87,7 +87,7 @@ The 2026-12-14 closed-loop demonstration is judged by the SHWFS: the RMS over th
 
 - **Conversion:** exact up to Noll 36 (`circular_to_annular_matrix`); checked against neneCWFS `basis.py` in `tests/test_metric.py`.
 - **Orientation:** the controlled RMS does not depend on the pupil frame's rotation, flip or sign, so it needs no registration to the mirror. Single coefficients do.
-- **Use:** one calibration per night, from a frame at best focus, never changed within an A/B/A block. Each input FITS file (or series directory) is one measurement.
+- **Use:** one calibration per night (PI, 2026-12-01), from a frame at best focus, never changed within an A/B/A block. Each input FITS file (or series directory) is one measurement.
 
 ```bash
 lfast-shwfs metric <sweep>/*_wfs.fits --calibrate-from <sweep>/06_+00000um_wfs.fits \

@@ -11,6 +11,11 @@
 - **Independent reference:** TEC push/pull: the SHWFS differential wavefront compared with the interferometer influence functions. Also synthetic truth and comparison with the 2025 code.
 - **Approvals:** the user reviews pull requests for SHWFS and camera-control. lfast-client is not changed without the big boss's approval; this package only installs it, from its tag, for read-only mirror stamping.
 
+## Decided by the PI (2026-12-01)
+
+- **One SHWFS calibration per night** for the demonstration metric: taken from a frame at best focus, never changed within an A/B/A block. The number of measurements per state and the pass threshold are still open (proposed in lfast-agent-discourse `onsky-034`: at least 3 measurements of at least 2 s per state, threshold twice the night's opening A/A scatter).
+- **Scope:** the on-sky agent owns this package; other agents may use or change it.
+
 ## Chosen here (change if you disagree)
 
 | Choice | Why |
@@ -28,7 +33,7 @@
 
 ## Open (answers change numbers or interfaces)
 
-1. **Spot-shift scale: resolved 2026-11-19.** Mirror pokes measured 0.945″/px, against the legacy 0.977″/px: agreement to 3%, inside a ~5-8% uncertainty. Repeat with ±10″ pokes and the ZWO camera, which measures the sky angle directly, to tighten it.
+1. **Spot-shift scale: reopened 2026-12-01.** Mirror pokes measured 0.945″/px, against the legacy 0.977″/px: agreement to 3%, inside a ~5-8% uncertainty. Repeat with ±10″ pokes and the ZWO camera, which measures the sky angle directly, to tighten it. **Reopened by the 2026-11-30 focus ladders:** the SHWFS's defocus per µm of mirror offset (Noll Z4 3.33–3.38 nm/µm, circular) is 11% above a rigid translation of the f/3.46 primary, while the ZWO's pupil sizes are 7% below it, so the two disagree by 19%. The mirror's actual travel cancels in that ratio, so it lies in one sensor's scale or both. The poke calibration assumes the commanded mirror tilt is exact and 2.081″ of beam tilt per mirror arcsec; a tilt about the vertex gives 2.0. Mount offsets seen by both cameras at once would fix each sensor's scale without the mirror actuators.
 2. **Pupil orientation: registered** (tip → −axis 2, tilt → +axis 1, no flip). **Sign** relative to the mirror surface still needs the TEC push/pull test.
 3. **Accuracy target:** nm rms per mode, and the agreement required with the interferometer influence functions.
 4. **Push/pull logistics:** who commands the TECs and in what format, safe amplitudes, settling time, and where the N10 influence functions are and in what convention. The 2025 `test.py` loads `mirrors/M9/eigenvectors.npy`, which is for mirror M9.
