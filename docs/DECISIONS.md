@@ -13,7 +13,11 @@
 
 ## Decided by the PI (2026-12-01)
 
-- **One SHWFS calibration per night** for the demonstration metric: taken from a frame at best focus, never changed within an A/B/A block. The number of measurements per state and the pass threshold are still open (proposed in lfast-agent-discourse `onsky-034`: at least 3 measurements of at least 2 s per state, threshold twice the night's opening A/A scatter).
+- **The demonstration's pass rule** (calibration per night approved first; the rest approved later the same day, as proposed in lfast-agent-discourse `onsky-031` and `onsky-034`):
+  - one SHWFS calibration per night, taken from a frame at best focus, never changed within an A/B/A block;
+  - each A or B state measured at least 3 times, for at least 2 s each;
+  - a real change exceeds twice the night's opening A/A scatter, which is measured at the start of the night with the same cadence, before any loop runs. On the 2026-11-30 numbers that is about 50 nm.
+  - It applies to the controlled RMS (`lfast_shwfs.metric`) in an A/B/A block: B must fall below the A before it and return in the A after it, each by more than the threshold.
 - **Scope:** the on-sky agent owns this package; other agents may use or change it.
 
 ## Chosen here (change if you disagree)
