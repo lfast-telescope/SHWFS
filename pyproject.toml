@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lfast-shwfs"
+version = "0.1.0.dev0"
+description = "LFAST Shack-Hartmann wavefront sensing: lenslet images to Zernikes and wavefront maps"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "astropy>=5.0"]
+
+[project.optional-dependencies]
+display = ["matplotlib>=3.6"]
+dev = ["pytest>=7", "matplotlib>=3.6"]
+# Only to run the 2025 scripts for comparison (scripts/legacy_compare.py)
+legacy = ["opencv-python-headless", "scikit-image", "hcipy", "matplotlib"]
+
+[project.scripts]
+lfast-shwfs = "lfast_shwfs.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
